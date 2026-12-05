@@ -62,6 +62,10 @@ pub struct CompilerOptions {
     /// driven by a comparator, rather than only on or off. Optimization then treats every
     /// lever as able to output any strength.
     pub analog_inputs: bool,
+    /// Blocks treated as outputs, as a lamp is: identified even when dust, never removed or
+    /// merged away by optimization, so [`Compiler::flush`] keeps their state in the world for a
+    /// caller that reads them.
+    pub keep: Vec<BlockPos>,
 }
 
 #[derive(Debug, Default, PartialEq, Eq, Clone, Copy)]
@@ -309,6 +313,7 @@ mod tests {
             backend_variant: BackendVariant::default(),
             passes: None,
             analog_inputs: false,
+            keep: Vec::new(),
         };
         let options = CompilerOptions::parse(input);
 

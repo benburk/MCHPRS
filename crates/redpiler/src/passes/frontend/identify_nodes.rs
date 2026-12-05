@@ -33,6 +33,7 @@ impl<W: World> Pass<W> for IdentifyNodes {
     ) {
         let ignore_wires = options.optimize;
         let plot = input.world;
+        let keep: FxHashSet<BlockPos> = options.keep.iter().copied().collect();
 
         let mut first_pass = FxHashMap::default();
         let mut second_pass = FxHashSet::default();
@@ -45,6 +46,7 @@ impl<W: World> Pass<W> for IdentifyNodes {
                 &mut first_pass,
                 &mut second_pass,
                 ignore_wires,
+                &keep,
                 options.wire_dot_out,
                 options.illegal_states_out,
                 options.wire_cross_out,
@@ -78,6 +80,7 @@ fn for_pos<W: World>(
     first_pass: &mut FxHashMap<BlockPos, NodeIdx>,
     second_pass: &mut FxHashSet<BlockPos>,
     ignore_wires: bool,
+    keep: &FxHashSet<BlockPos>,
     wire_dot_out: bool,
     illegal_states_out: bool,
     wire_cross_out: bool,
@@ -98,6 +101,7 @@ fn for_pos<W: World>(
 
     let is_input = ty.is_normally_input();
     let is_output = ty.is_normally_output()
+        || keep.contains(&pos)
         || matches!(
             block,
             Block::RedstoneWire(wire) if
